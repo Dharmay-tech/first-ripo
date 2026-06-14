@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Square Drill</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+  :root{
+    --ink:#0d1117;
+    --paper:#f3efe6;
+    --accent:#ff5733;
+    --accent2:#2dd4bf;
+    --danger:#e63946;
+    --mono: 'Courier New', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--ink);
+    font-family: 'Georgia', serif;
+    color:var(--paper);
+    overflow:hidden;
+    position:relative;
+  }
+  .bg-num{
+    position:absolute;
+    font-family: var(--mono);
+    font-size:14vw;
+    font-weight:bold;
+    color:rgba(255,255,255,0.03);
+    user-select:none;
+    transition: all 0.4s ease;
+  }
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    width:min(90vw, 480px);
+    padding:48px 40px;
+    border-radius:4px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    position:relative;
+    z-index:2;
+    border-top:6px solid var(--accent);
+  }
+  .top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:8px;
+  }
+  .eyebrow{
+    font-family: var(--mono);
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .timer{
+    font-family: 'Poppins', sans-serif;
+    font-weight:800;
+    font-size:1.4rem;
+    color:var(--ink);
+    background:var(--paper);
+    border:2px solid var(--ink);
+    border-radius:50%;
+    width:54px;
+    height:54px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .timer.low{
+    color:var(--danger);
+    border-color:var(--danger);
+    animation: pulse 0.6s infinite;
+  }
+  @keyframes pulse{
+    50%{transform:scale(1.08);}
+  }
+  h1{
+    font-size:clamp(2.5rem, 8vw, 4rem);
+    line-height:1;
+    font-weight:900;
+    margin-bottom:24px;
+    letter-spacing:-0.02em;
+  }
+  h1 .num{
+    color:var(--accent);
+    font-style:italic;
+  }
+  .question{
+    font-size:1.1rem;
+    margin-bottom:28px;
+    color:#4a4a4a;
+  }
+  input[type="number"]{
+    width:100%;
+    font-family: var(--mono);
+    font-size:1.5rem;
+    padding:14px 16px;
+    border:2px solid var(--ink);
+    border-radius:2px;
+    background:transparent;
+    color:var(--ink);
+    outline:none;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus{
+    border-color:var(--accent);
+  }
+  input[type="number"].correct{
+    border-color:var(--accent2);
+    background: rgba(45,212,191,0.12);
+  }
+  input[type="number"].wrong{
+    border-color:var(--danger);
+    background: rgba(230,57,70,0.08);
+    animation: shake 0.3s;
+  }
+  @keyframes shake{
+    25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+  .feedback{
+    margin-top:20px;
+    font-family: var(--mono);
+    font-size:0.95rem;
+    min-height:24px;
+    color:#4a4a4a;
+  }
+  .feedback.correct{color:#0d9488; font-weight:bold;}
+  .feedback.wrong{color:var(--danger);}
+  .progress{
+    margin-top:32px;
+    font-family: 'Poppins', sans-serif;
+    font-size:0.85rem;
+    color:#000;
+    display:flex;
+    justify-content:space-between;
+    border-top:1px solid #ddd;
+    padding-top:16px;
+    font-weight:600;
+  }
+  .progress .label{
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    font-size:0.7rem;
+    color:#888;
+    font-weight:600;
+    display:block;
+    margin-bottom:2px;
+  }
+  .progress .val{
+    font-weight:800;
+    font-size:1.1rem;
+    color:#000;
+  }
+  button{
+    font-family: var(--mono);
+    font-size:1rem;
+    font-weight:bold;
+    padding:14px 24px;
+    border:2px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:2px;
+    cursor:pointer;
+    transition: background 0.2s, color 0.2s;
+    width:100%;
+    margin-top:20px;
+  }
+  button:hover{
+    background:var(--accent);
+    border-color:var(--accent);
+  }
+  .pause-overlay{
+    text-align:center;
+    padding:60px 0;
+  }
+  .pause-icon{
+    font-size:2.5rem;
+    letter-spacing:6px;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .pause-text{
+    font-family:'Poppins', sans-serif;
+    font-weight:800;
+    font-size:1.6rem;
+    color:#000;
+  }
+  .pause-sub{
+    font-family: var(--mono);
+    font-size:0.85rem;
+    color:#999;
+    margin-top:6px;
+  }
+  #pauseBtn{
+    background:transparent;
+    color:var(--ink);
+  }
+  #pauseBtn:hover{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  #pauseBtn.resume{
+    background:var(--accent2);
+    border-color:var(--accent2);
+    color:var(--ink);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-num" id="bgNum">1</div>
+
+<div class="card" id="card">
+  <div class="top-row">
+    <div class="eyebrow">Mental Math &mdash; Squares</div>
+    <div class="timer" id="timer">100</div>
+  </div>
+  <div id="quizBody">
+    <h1>What is <span class="num" id="qNum">1</span><sup>2</sup>?</h1>
+    <div class="question">Type the square &mdash; next question loads automatically.</div>
+    <input type="number" id="answer" placeholder="?" autofocus>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <div id="pauseOverlay" class="pause-overlay" hidden>
+    <div class="pause-icon">&#10074;&#10074;</div>
+    <div class="pause-text">Paused</div>
+    <div class="pause-sub">Question hidden &mdash; timer stopped</div>
+  </div>
+  <div class="progress">
+    <div>
+      <span class="label">Completed</span>
+      <span class="val"><span id="qIndex">0</span> / 30</span>
+    </div>
+    <div style="text-align:right;">
+      <span class="label">Score</span>
+      <span class="val" id="score">0</span>
+    </div>
+  </div>
+  <button id="pauseBtn" type="button">Pause</button>
+</div>
+
+<script>
+  let order = Array.from({length:30}, (_,i)=>i+1);
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  let idx = 0;
+  let score = 0;
+  let completed = 0;
+  let timeLeft = 100;
+  let timerInterval;
+  let advanceTimeout;
+
+  const qNum = document.getElementById('qNum');
+  const bgNum = document.getElementById('bgNum');
+  const input = document.getElementById('answer');
+  const feedback = document.getElementById('feedback');
+  const qIndex = document.getElementById('qIndex');
+  const scoreEl = document.getElementById('score');
+  const timerEl = document.getElementById('timer');
+  const card = document.getElementById('card');
+  const quizBody = document.getElementById('quizBody');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const pauseBtn = document.getElementById('pauseBtn');
+  let paused = false;
+
+  function loadQuestion(){
+    const n = order[idx];
+    qNum.textContent = n;
+    bgNum.textContent = n;
+    input.value = '';
+    input.className = '';
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    input.disabled = false;
+    input.focus();
+  }
+
+  function checkAnswer(){
+    if(input.value === '') return;
+    const n = order[idx];
+    const correct = n*n;
+    const val = parseInt(input.value, 10);
+
+    input.disabled = true;
+    clearTimeout(advanceTimeout);
+
+    if(val === correct){
+      input.className = 'correct';
+      feedback.textContent = `Correct! ${n}\u00B2 = ${correct}`;
+      feedback.className = 'feedback correct';
+      score++;
+    } else {
+      input.className = 'wrong';
+      feedback.textContent = `Not quite. ${n}\u00B2 = ${correct}`;
+      feedback.className = 'feedback wrong';
+    }
+    completed++;
+    scoreEl.textContent = score;
+    qIndex.textContent = completed;
+
+    advanceTimeout = setTimeout(()=>{
+      idx++;
+      if(idx < order.length){
+        loadQuestion();
+      } else {
+        finish();
+      }
+    }, 600);
+  }
+
+  input.addEventListener('input', ()=>{
+    if(paused) return;
+    const n = order[idx];
+    const correct = n*n;
+    if(parseInt(input.value, 10) === correct && input.value.length === String(correct).length){
+      checkAnswer();
+    }
+  });
+
+  function startTimer(){
+    timerInterval = setInterval(()=>{
+      if(paused) return;
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if(timeLeft <= 10){
+        timerEl.classList.add('low');
+      }
+      if(timeLeft <= 0){
+        clearInterval(timerInterval);
+        clearTimeout(advanceTimeout);
+        finish();
+      }
+    }, 1000);
+  }
+
+  function finish(){
+    clearInterval(timerInterval);
+    clearTimeout(advanceTimeout);
+    pauseBtn.hidden = true;
+    card.innerHTML = `
+      <div class="eyebrow">Time's up</div>
+      <h1><span class="num">${score}</span> / ${completed}</h1>
+      <div class="question">You completed ${completed} question${completed===1?'':'s'} and scored ${score} correct.</div>
+      <div class="progress">
+        <div>
+          <span class="label">Completed</span>
+          <span class="val">${completed} / 30</span>
+        </div>
+        <div style="text-align:right;">
+          <span class="label">Score</span>
+          <span class="val">${score}</span>
+        </div>
+      </div>
+      <button onclick="location.reload()">Run again</button>
+    `;
+  }
+
+  pauseBtn.addEventListener('click', ()=>{
+    paused = !paused;
+    if(paused){
+      quizBody.style.display = 'none';
+      pauseOverlay.hidden = false;
+      pauseBtn.textContent = 'Resume';
+      pauseBtn.classList.add('resume');
+      input.disabled = true;
+      clearTimeout(advanceTimeout);
+    } else {
+      quizBody.style.display = '';
+      pauseOverlay.hidden = true;
+      pauseBtn.textContent = 'Pause';
+      pauseBtn.classList.remove('resume');
+      input.disabled = false;
+      input.focus();
+    }
+  });
+
+  loadQuestion();
+  startTimer();
+</script>
+
+</body>
+</html>
